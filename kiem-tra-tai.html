@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra tải – Kiểm kê Natcom</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1b1f24;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:#0b3d91;color:#fff;padding:14px 0}.top h1{margin:0;font-size:18px}.w{max-width:980px;margin:0 auto;padding:0 14px}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:12px;padding:14px;margin-top:12px}
+label{display:block;font-size:12px;color:#5b6470;margin-bottom:8px}input{font:inherit;width:100%;padding:8px 10px;border:1px solid #c9cfd8;border-radius:8px;margin-top:3px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid #c9cfd8;background:#fff;cursor:pointer}button.p{background:#0b5fff;border-color:#0b5fff;color:#fff;font-weight:600}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e3e6eb;padding:5px 8px;text-align:left}th{background:#f1f3f6}.n{text-align:right}
+.ok{color:#0a7d3b}.bad{color:#c62828}.warn{color:#b26a00}.mu{color:#6b7280;font-size:12px}#verdict{font-size:16px;font-weight:700;margin:6px 0}
+.st{display:inline-block;min-width:110px;margin-right:14px}.st b{font-size:20px;display:block}
+</style></head><body>
+<div class="top"><div class="w"><h1>Kiểm tra tải: nhiều máy đẩy cùng lúc lên Google Sheet</h1><div class="mu" style="color:#dbe6ff">Chỉ dành cho Phòng QLTS. Dữ liệu thử ghi vào tab TEST và được xóa sau khi chạy.</div></div></div>
+<div class="w">
+<div class="card"><div class="g">
+<label>Link Web App (/exec)<input id="u" value="https://script.google.com/macros/s/AKfycbxixseqyBumj51eupXZfJotVLwYITmrKqd9DCmdM7joa4aNoGKgtOwoUzssa8MDEMwKJA/exec"></label>
+<label>Mã mật (KEY trong Code.gs)<input id="k" type="password" autocomplete="off"></label>
+<label>Số máy giả lập<input id="m" type="number" min="1" max="20" value="4"></label>
+<label>Số lần đẩy mỗi máy<input id="r" type="number" min="1" max="10" value="3"></label>
+<label>Số dòng mỗi biên bản<input id="n" type="number" min="1" max="1000" value="150"></label>
+<label style="display:flex;gap:6px;align-items:center;margin-top:22px"><input id="c" type="checkbox" checked style="width:auto;margin:0"> Tự xóa dữ liệu thử sau khi chạy</label>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" id="go" onclick="run()">▶ Chạy kiểm tra</button><button onclick="cleanup(true)">🧹 Xóa dữ liệu thử</button></div>
+<p class="mu">Mỗi "máy" gửi một biên bản giả (chi nhánh TEST, trạm TEST-M1, TEST-M2…) với số dòng đã chọn. Các máy gửi cùng một lúc, mỗi máy gửi lại nhiều lần như khi kiểm kê online. Google xử lý từng yêu cầu riêng như khi đến từ nhiều máy khác nhau. Cần chạy Code.gs bản 2.1.0 trở lên.</p>
+</div>
+<div class="card"><div id="verdict" class="mu">Chưa chạy.</div>
+<div><span class="st">Yêu cầu<b id="t0">0</b></span><span class="st">Thành công<b id="t1" class="ok">0</b></span><span class="st">Máy chủ bận<b id="t2" class="warn">0</b></span><span class="st">Lỗi<b id="t3" class="bad">0</b></span><span class="st">Trung bình (giây)<b id="t4">–</b></span><span class="st">Lâu nhất (giây)<b id="t5">–</b></span></div>
+<table style="margin-top:10px"><thead><tr><th>#</th><th>Máy</th><th>Lần</th><th>Bắt đầu</th><th class="n">Thời gian (giây)</th><th>Kết quả</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),R=[];let T0=0;
+function fake(m,n){const a=[];for(let i=0;i<n;i++){const ser=i%3==0;a.push({n:'Hàng thử '+(i+1),m:'T'+String(i+1).padStart(5,'0'),u:'Cái',s:ser?1:5,t:ser?1:(i%7?5:4),g:'',k:ser?1:0,c:'',ex:0,sr:ser?'SNTEST'+m+'X'+i:''})}return a}
+async function post(body){const t=Date.now();let res,txt='';try{const r=await fetch($('u').value.trim(),{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain;charset=utf-8'}});txt=await r.text();const j=JSON.parse(txt);res=j.ok?'ok':(j.error=='busy'?'busy':'err:'+j.error)}catch(e){res='err:'+(txt?txt.slice(0,80):e.message)}return{res,sec:(Date.now()-t)/1000}}
+function row(x){R.push(x);const c=x.res=='ok'?'ok':x.res=='busy'?'warn':'bad',lb=x.res=='ok'?'✔ Thành công':x.res=='busy'?'⏳ Máy chủ bận':'✖ '+x.res.slice(4);
+$('tb').insertAdjacentHTML('beforeend',`<tr><td>${R.length}</td><td>Máy ${x.m}</td><td>${x.r}</td><td>+${x.at.toFixed(1)}s</td><td class="n">${x.sec.toFixed(1)}</td><td class="${c}">${lb}</td></tr>`);sum()}
+function sum(){const ok=R.filter(x=>x.res=='ok'),bz=R.filter(x=>x.res=='busy'),er=R.filter(x=>x.res.startsWith('err')),s=R.map(x=>x.sec);
+$('t0').textContent=R.length;$('t1').textContent=ok.length;$('t2').textContent=bz.length;$('t3').textContent=er.length;$('t4').textContent=s.length?(s.reduce((a,b)=>a+b,0)/s.length).toFixed(1):'–';$('t5').textContent=s.length?Math.max(...s).toFixed(1):'–'}
+async function machine(m,rounds,n,start){const rows=fake(m,n);for(let r=1;r<=rounds;r++){const last=r==rounds,at=(Date.now()-T0)/1000;
+const body={key:$('k').value.trim(),sessions:[{id:'TEST|TEST-M'+m,cn:'TEST',tram:'TEST-M'+m,nk:'Kiem tra tai',cv:'May '+m,date:start,done:last,end:last?Date.now():0,stat:{n,a:0,b:0},rows}]};
+row({m,r,at,...await post(body)})}}
+async function cleanup(show){const k=$('k').value.trim();const x=await post({key:k,action:'cleanup',sessions:[]});if(show)alert(x.res=='ok'?'Đã xóa tab TEST và nhật ký thử.':'Không xóa được: '+x.res);return x}
+async function run(){if(!$('k').value.trim()){alert('Nhập mã mật trước.');return}const M=+$('m').value||4,RR=+$('r').value||3,N=+$('n').value||150;
+R.length=0;$('tb').innerHTML='';sum();$('go').disabled=true;$('verdict').className='mu';$('verdict').textContent='Đang chạy '+M+' máy × '+RR+' lần…';T0=Date.now();const st=Date.now();
+await Promise.all(Array.from({length:M},(_,i)=>machine(i+1,RR,N,st)));
+const total=((Date.now()-T0)/1000).toFixed(1),bz=R.filter(x=>x.res=='busy').length,er=R.filter(x=>x.res.startsWith('err')).length,mx=Math.max(...R.map(x=>x.sec));let v,c;
+if(er){v='✖ KHÔNG ĐẠT: '+er+' yêu cầu bị lỗi. Xem cột Kết quả (sai mã mật, chưa triển khai Code.gs mới, hoặc quyền truy cập Web App).';c='bad'}
+else if(bz||mx>30){v='⚠ CẦN LƯU Ý: '+(bz?bz+' yêu cầu bị báo máy chủ bận (tool sẽ tự gửi lại sau 1 phút). ':'')+'Lâu nhất '+mx.toFixed(1)+' giây. Nên chia giờ đẩy theo chi nhánh.';c='warn'}
+else{v='✔ ĐẠT: '+R.length+' yêu cầu thành công, lâu nhất '+mx.toFixed(1)+' giây, tổng '+total+' giây.';c='ok'}
+$('verdict').className=c;$('verdict').textContent=v;
+if($('c').checked){const x=await cleanup(false);$('verdict').insertAdjacentHTML('beforeend','<div class="mu" style="font-weight:400">'+(x.res=='ok'?'Đã xóa dữ liệu thử.':'Chưa xóa được dữ liệu thử ('+x.res+'), bấm 🧹 để xóa lại.')+'</div>')}
+$('go').disabled=false}
+</script></body></html>
