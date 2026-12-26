@@ -1,6 +1,6 @@
 # Kiểm kê vật tư thiết bị trạm Natcom 2026
 
-Phiên bản hiện tại: 2.5.4 (16/12/2026).
+Phiên bản hiện tại: 2.5.7 (16/12/2026).
 
 | Tệp | Dùng để |
 | --- | --- |

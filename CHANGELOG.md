@@ -2,6 +2,9 @@
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 2.5.7 | 26/12/2026 | Chọn nhiều ảnh: chỉ đọc mã vạch (nhanh, ảnh thu nhỏ 1600 px), mỗi ảnh tối đa 14 giây và dừng hẳn khi quá giờ, hiện số giây đang chạy; nút "Đọc chữ cho N ảnh còn lại" cho ảnh chưa ra serial. |
+| 2.5.6 | 26/12/2026 | Bộ đọc chữ không tải được trong 25 giây thì bỏ qua thay vì treo; mỗi ảnh tối đa 15 giây. |
+| 2.5.5 | 17/12/2026 | Nút In biên bản; PDF mở tab mới khi chạy trong Apps Script hoặc trên điện thoại. |
 | 2.5.4 | 16/12/2026 | Mở link /exec là tự có mã mật và tự tải dữ liệu tồn kho, hiện thông báo lớn "Đang tải…" rồi "Đã tải xong". Dữ liệu mới trên máy chủ tự cập nhật nếu trạm đang mở chưa quét gì. Ô mã mật không hiện mã đã lưu. |
 | 2.5.2 | 16/12/2026 | Kiểm tra mật khẩu Admin và đưa dữ liệu lên không phải chờ khóa ghi Sheet (trước đây bị treo khi Sheet đang bận). Báo đúng lỗi từ máy chủ. |
 | 2.5.1 | 16/12/2026 | Admin chỉ cần mật khẩu Admin, không cần nhập mã mật Google Sheet trước. |
